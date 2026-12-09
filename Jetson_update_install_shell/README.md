@@ -13,7 +13,7 @@
 | 模组型号 | NVIDIA Jetson Xavier NX Developer Kit（8GB） |
 | 载板 / 套件 | NVIDIA 官方 Xavier NX 开发者套件 |
 
-## 2. 硬件配置
+## 2. 硬件配置:
 
 | 部件 | 规格 |
 | --- | --- |
@@ -43,7 +43,7 @@
 | GCC | 7.5.0 (C++ 17) |
 | CMake | 3.10.2 |
 | Docker | 已安装（docker0 网桥 172.17.0.1/16）,20.10.21 |
-| ROS 2 | <Foxy（apt）/ Humble（源码/容器）/ 未安装> |
+| ROS 2 | Foxy-base（docker,-it foxy_dev)|
 | 其他 | <PCL、OpenCV、rosbridge、Three.js 等> |
 
 ## 4. 网络与账号
@@ -91,3 +91,29 @@ sudo jetson_clocks       # 锁定最高频率（性能模式）
 systemctl status <服务名>
 journalctl -u <服务名> -f
 
+#docker
+
+ROS_IMAGE="dustynv/ros:foxy-ros-base-l4t-r32.6.1"
+CONTAINER_NAME="foxy_dev"
+HOST_WS="/home/nvidia/project"
+CONTAINER_WS="/workspace"
+
+sudo docker run -d --name "$CONTAINER_NAME" \
+      --net=host \
+      --runtime nvidia \
+      --privileged \
+      --ipc=host \
+      --shm-size=2g \
+      -v "$HOST_WS:$CONTAINER_WS" \
+      -w "$CONTAINER_WS" \
+      "$ROS_IMAGE" \
+      sleep infinity
+  fi
+
+  
+
+
+sudo docker start $CONTAINER_NAME
+sudo docker stop $CONTAINER_NAME
+
+sudo docker exec -it $CONTAINER_NAME bash

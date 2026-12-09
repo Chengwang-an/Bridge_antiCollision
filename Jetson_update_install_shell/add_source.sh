@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =============================================================================
-# Jetson Xavier (JetPack 4.6.1 / L4T r32.7.x, Ubuntu 18.04 bionic, aarch64)
+# Jetson Xavier (JetPack 4.6.1 / L4T r32.6.1, Ubuntu 18.04 bionic, aarch64)
 # Replace Ubuntu official apt sources with Tsinghua ubuntu-ports mirror.
 # Notes:
 #   1. Only replaces /etc/apt/sources.list; does NOT touch the NVIDIA L4T
@@ -151,7 +151,57 @@ else
   info "Skipping pip configuration."
 fi
 
-# ---------- 8. Upgrade packages ----------
+# ---------- 8. Optional: configure Docker Hub registry mirrors ----------
+read -r -p "Configure Docker Hub registry mirrors (write /etc/docker/daemon.json, keep nvidia runtime)? [Y/n] " docker_ans
+if [[ ! "$docker_ans" =~ ^[Nn]$ ]]; then
+  DOCKER_CONF="/etc/docker/daemon.json"
+  DOCKER_MIRRORS='["https://docker.1ms.run", "https://docker.m.daocloud.io", "https://docker.1panel.live", "https://docker-0.unsee.tech"]'
+
+  if ! command -v docker >/dev/null 2>&1; then
+    warn "docker command not found; skipping Docker registry mirror setup."
+  else
+    mkdir -p /etc/docker
+    if [[ -f "$DOCKER_CONF" ]]; then
+      cp -a "$DOCKER_CONF" "${DOCKER_CONF}.bak.$(date +%Y%m%d%H%M%S)"
+      info "Backed up original $DOCKER_CONF."
+    fi
+
+    if [[ -f "$DOCKER_CONF" ]] && grep -q 'registry-mirrors' "$DOCKER_CONF"; then
+      # registry-mirrors already present: replace the whole array.
+      sed -i "s|\"registry-mirrors\"[[:space:]]*:[[:space:]]*\[[^]]*\]|\"registry-mirrors\": ${DOCKER_MIRRORS}|" "$DOCKER_CONF"
+    elif [[ -f "$DOCKER_CONF" ]] && grep -q '{' "$DOCKER_CONF"; then
+      # JSON exists but has no registry-mirrors: insert after the first '{' (keep runtimes etc.).
+      sed -i "s|^{|{\n  \"registry-mirrors\": ${DOCKER_MIRRORS},|" "$DOCKER_CONF"
+    else
+      # File missing or empty: create a new one.
+      printf '{\n  "registry-mirrors": %s\n}\n' "$DOCKER_MIRRORS" > "$DOCKER_CONF"
+    fi
+
+    info "Current $DOCKER_CONF content:"
+    sed 's/^/    /' "$DOCKER_CONF"
+
+    info "Restarting docker to apply the config ..."
+    systemctl daemon-reload
+    systemctl restart docker
+
+    if docker info >/dev/null 2>&1; then
+      info "Docker restarted. Registry Mirrors:"
+      docker info 2>/dev/null | grep -A6 "Registry Mirrors" | sed 's/^/    /'
+      if docker info 2>/dev/null | grep -q 'nvidia'; then
+        info "nvidia runtime is still present."
+      else
+        warn "nvidia runtime not seen in docker info; check that the runtimes section in daemon.json was preserved."
+      fi
+    else
+      error "Cannot connect to docker after restart; check the JSON format of $DOCKER_CONF."
+      error "Rollback: sudo cp -a ${DOCKER_CONF}.bak.* $DOCKER_CONF && sudo systemctl restart docker"
+    fi
+  fi
+else
+  info "Skipping Docker registry mirror setup."
+fi
+
+# ---------- 9. Upgrade packages ----------
 echo
 info "Running apt-get upgrade -y ..."
 DEBIAN_FRONTEND=noninteractive apt-get -y \
