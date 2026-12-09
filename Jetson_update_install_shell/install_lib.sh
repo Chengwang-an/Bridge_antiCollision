@@ -38,6 +38,7 @@ DEBIAN_FRONTEND=noninteractive apt-get install -y \
   pkg-config \
   wget \
   curl \
+  ptpd \
   redis-server \
   redis-tools
 
