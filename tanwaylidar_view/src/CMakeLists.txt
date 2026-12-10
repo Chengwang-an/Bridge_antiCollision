@@ -90,8 +90,16 @@ if(roscpp_FOUND AND ${COMPILE_METHOD} STREQUAL "CATKIN")
   endif()
 
 ## System dependencies are found with CMake's conventions
-# find_package(Boost REQUIRED COMPONENTS system)
-
+set(BOOST_ROOT "$ENV{HOME}/local/boost-1.70.0")
+set(Boost_NO_SYSTEM_PATHS ON)
+set(BOOST_LIBRARYDIR "$ENV{HOME}/local/boost-1.70.0/lib")
+find_package(Boost REQUIRED COMPONENTS system)
+message(STATUS "Boost_FOUND:         ${Boost_FOUND}")
+message(STATUS "Boost_VERSION:       ${Boost_VERSION}")
+message(STATUS "Boost_INCLUDE_DIRS:  ${Boost_INCLUDE_DIRS}")
+message(STATUS "Boost_LIBRARY_DIRS:  ${Boost_LIBRARY_DIRS}")
+message(STATUS "Boost_LIBRARIES:     ${Boost_LIBRARIES}")
+message(STATUS "Boost_SYSTEM_LIBRARY:${Boost_SYSTEM_LIBRARY}")
 
 ## Uncomment this if the package has a setup.py. This macro ensures
 ## modules and global scripts declared therein get installed

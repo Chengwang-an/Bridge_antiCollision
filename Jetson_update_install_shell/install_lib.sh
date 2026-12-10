@@ -49,7 +49,7 @@ DEBIAN_FRONTEND=noninteractive apt-get install -y \
 
 info "Install ROS Melodic base + perception / pcl 前置依赖..."
 DEBIAN_FRONTEND=noninteractive apt-get install -y \
-    ros-melodic-ros-desktop-full \
+    ros-melodic-desktop \
     ros-melodic-perception \
     libpcl-dev \
     libeigen3-dev \
