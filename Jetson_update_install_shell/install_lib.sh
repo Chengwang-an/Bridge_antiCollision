@@ -64,6 +64,9 @@ DEBIAN_FRONTEND=noninteractive apt-get install -y \
 
 info "Initialize rosdep..."
 rosdep init || true
+
+echo 'export ROSDISTRO_INDEX_URL=https://mirrors.tuna.tsinghua.edu.cn/rosdistro/index-v4.yaml' >> ~/.bashrc
+source ~/.bashrc
 su - nvidia -c "rosdep update"
 
 info "Version check:"
