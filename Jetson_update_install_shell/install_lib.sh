@@ -49,7 +49,7 @@ DEBIAN_FRONTEND=noninteractive apt-get install -y \
 
 info "Install ROS Melodic base + perception / pcl 前置依赖..."
 DEBIAN_FRONTEND=noninteractive apt-get install -y \
-    ros-melodic-ros-destop-full \
+    ros-melodic-ros-desktop-full \
     ros-melodic-perception \
     libpcl-dev \
     libeigen3-dev \
@@ -64,10 +64,12 @@ DEBIAN_FRONTEND=noninteractive apt-get install -y \
 
 info "Initialize rosdep..."
 rosdep init || true
-
+sudo mkdir -p /etc/ros/rosdep/sources.list.d
+sudo rm -f /etc/ros/rosdep/sources.list.d/20-default.list
+sudo curl -o /etc/ros/rosdep/sources.list.d/20-default.list https://mirrors.tuna.tsinghua.edu.cn/github-raw/ros/rosdistro/master/rosdep/sources.list.d/20-default.list
 echo 'export ROSDISTRO_INDEX_URL=https://mirrors.tuna.tsinghua.edu.cn/rosdistro/index-v4.yaml' >> ~/.bashrc
 source ~/.bashrc
-su - nvidia -c "rosdep update"
+rosdep update
 
 info "Version check:"
 cmake --version | head -n1
