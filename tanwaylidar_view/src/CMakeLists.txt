@@ -25,7 +25,7 @@ else()
 add_definitions(-std=c++14)
 endif()
 # CATKIN or COLCON
-set(COMPILE_METHOD COLCON)
+set(COMPILE_METHOD CATKIN)
 
 #========================
 # Dependencies Setup
