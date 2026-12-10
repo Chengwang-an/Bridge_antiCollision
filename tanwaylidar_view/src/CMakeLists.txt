@@ -239,8 +239,9 @@ include_directories(
 ## The recommended prefix ensures that target names across packages don't collide
 
 add_executable(TanwayLidar_MainNode src/TanwayLidar_MainNode.cpp src/LaunchConfig.cpp sdk/lidar/LidarDevice.cpp sdk/lidar/Communicator.cpp sdk/utils/PackageList.cpp sdk/about/about.cpp sdk/log/plog_tools.cpp)
+add_dependencies(TanwayLidar_MainNode ${PROJECT_NAME}_generate_messages_cpp)
 add_executable(TanwayLidar_DiagStateNode src/TanwayLidar_DiagStateNode.cpp sdk/log/plog_tools.cpp)
-
+add_dependencies(TanwayLidar_DiagStateNode ${PROJECT_NAME}_generate_messages_cpp)
 ## Rename C++ executable without prefix
 ## The above recommended prefix causes long target names, the following renames the
 ## target back to the shorter version for ease of user use
